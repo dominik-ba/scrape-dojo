@@ -449,6 +449,22 @@
     "empty": "This run has no artifacts",
     "select_run": "Select a run to see its artifacts"
   },
+  "parameters": {
+    "title": "Parameters",
+    "select_run": "Select a run to see its parameters",
+    "not_recorded": "Not recorded",
+    "not_recorded_info": "This run started before parameters were recorded.",
+    "none": "This workflow has no parameters",
+    "load_failed": "The parameters could not be loaded",
+    "empty_value": "(empty)",
+    "hidden": "hidden",
+    "source": {
+      "default": "Default",
+      "entered": "Entered",
+      "stored": "Stored",
+      "secret": "Secret"
+    }
+  },
   "nav": {
     "title": "Main navigation",
     "workflows": "Workflows",

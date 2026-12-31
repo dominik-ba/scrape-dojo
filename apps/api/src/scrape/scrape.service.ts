@@ -17,6 +17,7 @@ import { ScrapeSecretsResolverService } from './services/scrape-secrets-resolver
 import { ScrapeExecutionService } from './services/scrape-execution.service';
 import { ScrapeDataService } from './services/scrape-data.service';
 import { ScrapeValidationService } from './services/scrape-validation.service';
+import { buildRunParameters } from './services/run-parameters';
 import { SecretRedactionService } from '../_logger/secret-redaction.service';
 
 @Injectable()
@@ -127,6 +128,12 @@ export class ScrapeService implements OnModuleInit, OnModuleDestroy {
 
       const currentRunId = this.generateRunId(runId);
       const previousData = await this.preparePreviousData(scrape, variables);
+      const parameters = buildRunParameters(
+        scrape,
+        previousData,
+        variables,
+        await this.variablesService.getSecretNames(scrape.id),
+      );
 
       this.logScrapeStart(scrape, currentRunId, variables);
 
@@ -142,6 +149,7 @@ export class ScrapeService implements OnModuleInit, OnModuleDestroy {
           storedData,
           variables,
           trigger,
+          parameters,
         );
 
         if (result.aborted) {

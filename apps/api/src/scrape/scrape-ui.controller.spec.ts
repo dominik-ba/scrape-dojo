@@ -895,6 +895,46 @@ describe('ScrapeUIController', () => {
     });
   });
 
+  // ============ GET /runs/:runId/parameters ============
+
+  describe('getRunParameters', () => {
+    const load = async (run: any, stored: string | null = null) => {
+      const res = createMockResponse();
+      mockDatabaseService.getRun.mockResolvedValue(run);
+      mockDatabaseService.getScrapeDataValue = vi
+        .fn()
+        .mockResolvedValue(stored);
+      await controller.getRunParameters('run-1', res);
+      return res;
+    };
+
+    it('should return 404 if run not found', async () => {
+      const res = await load(null);
+      expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+    });
+
+    it('should return the recorded parameters', async () => {
+      const res = await load(
+        { id: 'run-1', scrapeId: 's1' },
+        '[{"name":"year","source":"default","value":""}]',
+      );
+      expect(mockDatabaseService.getScrapeDataValue).toHaveBeenCalledWith(
+        's1',
+        '__parameters',
+        'run-1',
+      );
+      expect(res.json).toHaveBeenCalledWith([
+        { name: 'year', source: 'default', value: '' },
+      ]);
+    });
+
+    it('should return null for a run from before the recording', async () => {
+      const res = await load({ id: 'run-1', scrapeId: 's1' });
+      expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
+      expect(res.json).toHaveBeenCalledWith(null);
+    });
+  });
+
   // ============ GET /runs/:runId/artifacts ============
 
   describe('getRunArtifacts', () => {

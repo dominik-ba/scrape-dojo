@@ -87,6 +87,34 @@ GET /api/runs/{runId}
 
 Returns the complete run with all steps, actions, parameters, and results.
 
+## 🎛️ Run Parameters
+
+Did you start the last run for all years by accident? The **Parameters** tab of a run shows the values it started with and where each one came from:
+
+| Source | Meaning |
+|--------|---------|
+| Default | The default from the workflow definition, even if you left it as is in the run dialog |
+| Entered | Given in the run dialog or via the API |
+| Stored | Value from the **Variables** page |
+| Secret | A secret or a password field. Only the name is recorded, never the value |
+
+The parameters are saved when the run starts, so failed runs have them too. Runs from older versions show "Not recorded".
+
+```bash
+GET /api/runs/{runId}/parameters
+```
+
+**Response:**
+```json
+[
+  { "name": "targetYear", "label": "Year", "source": "default", "value": "" },
+  { "name": "startPage", "label": "Start page", "source": "entered", "value": 2 },
+  { "name": "password", "label": "Password", "source": "secret" }
+]
+```
+
+For runs without recorded parameters the response is `null`.
+
 ## 🐛 Debug Data
 
 The debug endpoint is your best friend when troubleshooting. It gives you all the internal data of a run:

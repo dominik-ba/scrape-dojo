@@ -49,6 +49,24 @@ describe('ScrapeDataService', () => {
       expect(result.isFirstRun).toBe(false);
     });
 
+    it('should ignore the recorded parameters of earlier runs', async () => {
+      const parameters = { key: '__parameters', value: '[]', runId: 'run-1' };
+      mockDatabaseService.getJobData.mockResolvedValue([parameters]);
+      expect(await service.getStoredDataFromDB('scrape-1')).toEqual({
+        storedData: {},
+        isFirstRun: true,
+      });
+
+      mockDatabaseService.getJobData.mockResolvedValue([
+        parameters,
+        { key: 'lastId', value: '1' },
+      ]);
+      expect(await service.getStoredDataFromDB('scrape-1')).toEqual({
+        storedData: { lastId: '1' },
+        isFirstRun: false,
+      });
+    });
+
     it('should handle DB errors gracefully', async () => {
       mockDatabaseService.getJobData.mockRejectedValue(new Error('DB down'));
       const result = await service.getStoredDataFromDB('scrape-1');

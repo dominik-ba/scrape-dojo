@@ -87,6 +87,34 @@ GET /api/runs/{runId}
 
 Gibt den vollständigen Run mit allen Steps, Actions, Parametern und Ergebnissen zurück.
 
+## 🎛️ Parameter eines Runs
+
+Lief der letzte Run aus Versehen über alle Jahre? Der Tab **Parameter** eines Runs zeigt, mit welchen Werten er gestartet ist und woher sie kommen:
+
+| Herkunft | Bedeutung |
+|----------|-----------|
+| Standard | Standardwert aus der Workflow-Definition, auch wenn du ihn im Startdialog unverändert gelassen hast |
+| Eingegeben | Im Startdialog oder über die API angegeben |
+| Gespeichert | Wert von der Seite **Variablen** |
+| Secret | Ein Secret oder ein Passwortfeld. Aufgezeichnet wird nur der Name, nie der Wert |
+
+Die Parameter werden beim Start gespeichert, fehlgeschlagene Runs haben sie also auch. Runs aus älteren Versionen zeigen „Nicht aufgezeichnet“.
+
+```bash
+GET /api/runs/{runId}/parameters
+```
+
+**Response:**
+```json
+[
+  { "name": "targetYear", "label": "Jahr", "source": "default", "value": "" },
+  { "name": "startPage", "label": "Startseite", "source": "entered", "value": 2 },
+  { "name": "password", "label": "Passwort", "source": "secret" }
+]
+```
+
+Für Runs ohne aufgezeichnete Parameter ist die Antwort `null`.
+
 ## 🐛 Debug-Daten
 
 Der Debug-Endpoint ist dein bester Freund bei der Fehlersuche. Er liefert dir alle internen Daten eines Runs:

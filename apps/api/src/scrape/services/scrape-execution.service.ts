@@ -19,6 +19,7 @@ import { ScrapeLogger } from '../../_logger/scrape-logger.service';
 import { SecretRedactionService } from '../../_logger/secret-redaction.service';
 import { RunTrigger } from '../../database/entities';
 import { BreakLoopError } from '../../action-handler/errors/break-loop.error';
+import { RUN_PARAMETERS_KEY, RunParameter } from './run-parameters';
 import { describeHandles } from '../../action-handler/actions/_helpers/describe-handles';
 
 @Injectable()
@@ -46,6 +47,7 @@ export class ScrapeExecutionService {
     storedData: any,
     variables?: Record<string, any>,
     trigger: RunTrigger = 'manual',
+    parameters: RunParameter[] = [],
   ): Promise<{ success: boolean; aborted?: boolean; error?: string }> {
     this.puppeteerService.resetAbort();
 
@@ -67,6 +69,13 @@ export class ScrapeExecutionService {
 
       // Erst anlegen, dann melden: die UI lädt den Run, sobald das Event ankommt
       await this.databaseService.createRun(runId, scrape.id, trigger);
+      // Schon beim Start, damit auch abgebrochene Läufe ihre Parameter zeigen
+      await this.databaseService.storeData(
+        scrape.id,
+        RUN_PARAMETERS_KEY,
+        JSON.stringify(this.secretRedaction.redactObject(parameters)),
+        runId,
+      );
       this.scrapeEventsService.scrapeStarted(scrape.id, runId, variablesInfo);
 
       // Prominente Start-Nachricht

@@ -29,6 +29,7 @@ describe('ScrapeService', () => {
 
   const mockVariablesService = {
     getAsMap: vi.fn().mockResolvedValue({}),
+    getSecretNames: vi.fn().mockResolvedValue(new Set()),
   };
 
   const mockConfigService = {
@@ -172,6 +173,33 @@ describe('ScrapeService', () => {
       expect(result.success).toBe(true);
     });
 
+    it('should hand the resolved parameters to the execution', async () => {
+      const variables = [
+        { name: 'startPage', type: 'number', default: 1 },
+        { name: 'region', type: 'string', default: 'de' },
+        { name: 'login', type: 'string', secretRef: 'LOGIN' },
+      ];
+      mockConfigService.loadScrapeDefinitions.mockReturnValue([
+        { id: 'test', steps: [], metadata: { variables } },
+      ]);
+      (service as any).scrapeDefinitions = [];
+      mockVariablesService.getAsMap.mockResolvedValue({
+        startPage: '1',
+        region: 'at',
+        login: '<<fixture-not-a-real-secret>>',
+      });
+
+      await service.scrape('test', 'run-1', { startPage: 2 });
+
+      const parameters = mockExecutionService.executeScrape.mock.calls[0][6];
+      expect(parameters).toMatchObject([
+        { name: 'startPage', source: 'entered', value: 2 },
+        { name: 'region', source: 'stored', value: 'at' },
+        { name: 'login', source: 'secret' },
+      ]);
+      expect(JSON.stringify(parameters)).not.toContain('fixture');
+    });
+
     it('should skip non-matching scrapes', async () => {
       const scrapes = [{ id: 'other-scrape', steps: [] }];
       mockConfigService.loadScrapeDefinitions.mockReturnValue(scrapes);
@@ -218,6 +246,7 @@ describe('ScrapeService', () => {
         expect.anything(),
         undefined,
         'manual',
+        [],
       );
     });
 
@@ -235,6 +264,7 @@ describe('ScrapeService', () => {
         expect.anything(),
         { myVar: 'myVal' },
         'manual',
+        [],
       );
     });
 

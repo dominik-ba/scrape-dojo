@@ -7,6 +7,7 @@ import {
   Scrape,
   ScrapeEvent,
   RunHistoryItem,
+  RunParameter,
   ScrapeSchedule,
 } from '@scrape-dojo/shared';
 
@@ -98,6 +99,15 @@ export class ScrapeService {
   getRunDebugData(runId: string): Observable<Record<string, any>> {
     return this.http.get<Record<string, any>>(
       `${this.apiUrl}/runs/${runId}/debug`,
+    );
+  }
+
+  /**
+   * Parameter eines Runs abrufen, null wenn sie nicht aufgezeichnet wurden
+   */
+  getRunParameters(runId: string): Observable<RunParameter[] | null> {
+    return this.http.get<RunParameter[] | null>(
+      `${this.apiUrl}/runs/${runId}/parameters`,
     );
   }
 

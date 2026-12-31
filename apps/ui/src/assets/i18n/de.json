@@ -449,6 +449,22 @@
     "empty": "Dieser Lauf hat keine Ergebnisse",
     "select_run": "Wähle einen Lauf, um seine Ergebnisse zu sehen"
   },
+  "parameters": {
+    "title": "Parameter",
+    "select_run": "Wähle einen Lauf, um seine Parameter zu sehen",
+    "not_recorded": "Nicht aufgezeichnet",
+    "not_recorded_info": "Dieser Lauf startete, bevor Parameter aufgezeichnet wurden.",
+    "none": "Dieser Workflow hat keine Parameter",
+    "load_failed": "Die Parameter konnten nicht geladen werden",
+    "empty_value": "(leer)",
+    "hidden": "verborgen",
+    "source": {
+      "default": "Standard",
+      "entered": "Eingegeben",
+      "stored": "Gespeichert",
+      "secret": "Secret"
+    }
+  },
   "nav": {
     "title": "Hauptnavigation",
     "workflows": "Workflows",

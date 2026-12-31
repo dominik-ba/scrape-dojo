@@ -18,6 +18,7 @@ import { ScrapeService } from './scrape.service';
 import { ScrapeEventsService } from './scrape-events.service';
 import { SseTicketService } from './sse-ticket.service';
 import { SchedulerService } from './scheduler.service';
+import { RUN_PARAMETERS_KEY } from './services/run-parameters';
 import { DatabaseService } from '../database/database.service';
 import { AuthorResolverService } from './author-resolver.service';
 import { SecretRedactionService } from '../_logger/secret-redaction.service';
@@ -420,6 +421,28 @@ export class ScrapeUIController {
         message: error.message,
       });
     }
+  }
+
+  /**
+   * Parameter, mit denen ein Run gestartet wurde (null: nicht aufgezeichnet)
+   */
+  @Get('runs/:runId/parameters')
+  async getRunParameters(@Param('runId') runId: string, @Res() res: Response) {
+    const run = await this.databaseService.getRun(runId);
+    if (!run) {
+      res.status(HttpStatus.NOT_FOUND).json({
+        error: 'Run not found',
+        message: `Run with id ${runId} not found`,
+      });
+      return;
+    }
+
+    const stored = await this.databaseService.getScrapeDataValue(
+      run.scrapeId,
+      RUN_PARAMETERS_KEY,
+      runId,
+    );
+    res.status(HttpStatus.OK).json(stored ? JSON.parse(stored) : null);
   }
 
   /**

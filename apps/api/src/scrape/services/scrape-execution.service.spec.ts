@@ -578,6 +578,42 @@ describe('ScrapeExecutionService', () => {
       );
     });
 
+    it('should record redacted parameters even if the run fails', async () => {
+      mockSecretRedaction.redactObject.mockImplementation((o: any) =>
+        JSON.parse(
+          JSON.stringify(o).replaceAll('<<fixture-not-a-real-secret>>', '***'),
+        ),
+      );
+      mockActionHandlerService.handleAction.mockRejectedValue(
+        new Error('action failed'),
+      );
+
+      await expect(
+        service.executeScrape(
+          createScrape(),
+          'run-1',
+          new Map(),
+          {},
+          {},
+          'manual',
+          [
+            {
+              name: 'url',
+              source: 'entered',
+              value: 'https://x/<<fixture-not-a-real-secret>>',
+            },
+          ],
+        ),
+      ).rejects.toThrow('action failed');
+
+      expect(mockDatabaseService.storeData).toHaveBeenCalledWith(
+        'test-scrape',
+        '__parameters',
+        '[{"name":"url","source":"entered","value":"https://x/***"}]',
+        'run-1',
+      );
+    });
+
     it('redacts the debug data before it reaches the database', async () => {
       // Kern der Sache: der Klartext darf gar nicht erst gespeichert werden.
       // Nur beim Ausliefern zu schwaerzen liesse ihn in der Datenbank, in
@@ -614,7 +650,9 @@ describe('ScrapeExecutionService', () => {
 
       await service.executeScrape(scrape, 'run-1', previousData, {});
 
-      const storeCall = mockDatabaseService.storeData.mock.calls[0];
+      const storeCall = mockDatabaseService.storeData.mock.calls.find(
+        (c: any[]) => c[1] === '__debugData',
+      );
       const debugData = JSON.parse(storeCall[2]);
       expect(debugData.loopResult).toEqual({ total: 5, completed: 2 });
     });

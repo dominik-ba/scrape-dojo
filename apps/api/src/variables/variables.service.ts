@@ -438,6 +438,19 @@ export class VariablesService implements OnModuleInit {
   }
 
   /**
+   * Namen der Variablen, deren Wert aus einem Secret kommt
+   */
+  async getSecretNames(workflowId: string): Promise<Set<string>> {
+    const variables = await this.variableRepository.find({
+      where: [
+        { scope: 'global', isSecret: true },
+        { scope: 'workflow', workflowId, isSecret: true },
+      ],
+    });
+    return new Set(variables.map((v) => v.name));
+  }
+
+  /**
    * ID generieren
    */
   private generateId(): string {

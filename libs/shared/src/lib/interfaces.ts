@@ -250,6 +250,14 @@ export interface RunHistoryItem {
   artifacts?: any[]; // Cached artifacts from SSE events
 }
 
+/** Value a run used for a variable of its workflow; secrets have no value */
+export interface RunParameter {
+  name: string;
+  label?: string;
+  source: 'default' | 'entered' | 'stored' | 'secret';
+  value?: string | number | boolean;
+}
+
 export interface RunStepItem {
   name: string;
   status: 'pending' | 'running' | 'success' | 'failed';

@@ -74,6 +74,7 @@ curl -X POST http://localhost:3000/api/workflows/my-workflow/runs \
 | `GET` | `/api/runs?scrapeId=…&limit=50` | List runs |
 | `GET` | `/api/runs/:runId` | A single run with steps and actions |
 | `GET` | `/api/runs/:runId/debug` | Internal data of a run |
+| `GET` | `/api/runs/:runId/parameters` | Parameters a run was started with |
 | `GET` | `/api/runs/:runId/artifacts` | Artifacts of a run |
 | `DELETE` | `/api/runs/:runId` | Delete a run |
 | `DELETE` | `/api/scrapes/:id/runs` | Delete all runs of a workflow |

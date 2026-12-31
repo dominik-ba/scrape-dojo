@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as path from 'path';
 import * as fs from 'fs';
 import { DatabaseService } from '../../database/database.service';
+import { RUN_PARAMETERS_KEY } from './run-parameters';
 
 @Injectable()
 export class ScrapeDataService {
@@ -17,7 +18,10 @@ export class ScrapeDataService {
     scrapeId: string,
   ): Promise<{ storedData: any; isFirstRun: boolean }> {
     try {
-      const jobData = await this.databaseService.getJobData(scrapeId);
+      // Auch ein gescheiterter erster Lauf hat Parameter, bleibt aber der erste
+      const jobData = (await this.databaseService.getJobData(scrapeId)).filter(
+        (data) => data.key !== RUN_PARAMETERS_KEY,
+      );
 
       if (jobData.length === 0) {
         return { storedData: {}, isFirstRun: true };

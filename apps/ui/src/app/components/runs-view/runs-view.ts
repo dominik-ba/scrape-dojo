@@ -9,6 +9,7 @@ import { ScrapeService } from '../../services/scrape.service';
 import { StoreService } from '../../store/store.service';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 import { RunDebugViewComponent } from '../run-debug-view/run-debug-view';
+import { RunParametersViewComponent } from '../run-parameters-view/run-parameters-view';
 import { TabComponent, TabsComponent } from '../shared';
 import {
   StatusFilter,
@@ -21,6 +22,7 @@ import {
   imports: [
     LogViewerComponent,
     RunDebugViewComponent,
+    RunParametersViewComponent,
     TabComponent,
     TabsComponent,
     TranslocoModule,
@@ -60,10 +62,17 @@ import {
           icon="FileText"
           [label]="'workflow.tabs.logs' | transloco"
         />
+        <app-tab
+          id="parameters"
+          icon="SlidersHorizontal"
+          [label]="'parameters.title' | transloco"
+        />
       </app-tabs>
       <div class="flex-1 min-h-0">
         @if (tab() === 'results') {
           <app-run-debug-view [run]="run()" />
+        } @else if (tab() === 'parameters') {
+          <app-run-parameters-view [runId]="run()?.id" />
         } @else {
           <app-log-viewer
             class="block h-full"
